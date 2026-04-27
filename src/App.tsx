@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
 import { DashboardLayout } from './layouts/DashboardLayout'
 import { Login } from './pages/Login'
 import { Overview } from './pages/Overview'
@@ -8,6 +9,16 @@ import { TherapistProfile } from './pages/TherapistProfile'
 import { TherapistsDirectory } from './pages/TherapistsDirectory'
 import { Toaster } from '@/components/ui/sonner'
 import { useAuthStore, type UserRole } from '@/store/useAuthStore'
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
 
 function RequireRole({
   roles,
@@ -32,6 +43,7 @@ function RequireRole({
 function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         <Route path="/login" element={<Login />} />
         
