@@ -13,6 +13,13 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from '@/components/ui/pagination'
+import {
   Sheet,
   SheetContent,
   SheetDescription,
@@ -138,6 +145,8 @@ export function TherapistsDirectory() {
     therapist: Therapist | null
   }>({ open: false, mode: null, therapist: null })
   const [submitting, setSubmitting] = useState(false)
+  const [currentPage, setCurrentPage] = useState(1)
+  const ITEMS_PER_PAGE = 10
 
   useEffect(() => {
     fetchTherapists()
@@ -153,6 +162,7 @@ export function TherapistsDirectory() {
           t.specializations.some((s) => s.toLowerCase().includes(q))
       )
     )
+    setCurrentPage(1)
   }, [search, therapists])
 
   const fetchTherapists = async () => {
@@ -275,7 +285,7 @@ export function TherapistsDirectory() {
                 </TableCell>
               </TableRow>
             )}
-            {filtered.map((t) => (
+            {filtered.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE).map((t) => (
               <TableRow key={t.id}>
                 <TableCell>
                   <p className="font-medium">{t.name}</p>
@@ -338,6 +348,32 @@ export function TherapistsDirectory() {
             ))}
           </TableBody>
         </Table>
+
+        {filtered.length > ITEMS_PER_PAGE && (
+          <div className="mt-4 flex justify-end px-2 pb-4">
+            <Pagination>
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious 
+                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                  />
+                </PaginationItem>
+                <PaginationItem>
+                  <span className="text-sm text-muted-foreground px-4">
+                    Page {currentPage} of {Math.ceil(filtered.length / ITEMS_PER_PAGE)}
+                  </span>
+                </PaginationItem>
+                <PaginationItem>
+                  <PaginationNext 
+                    onClick={() => setCurrentPage(p => Math.min(Math.ceil(filtered.length / ITEMS_PER_PAGE), p + 1))}
+                    className={currentPage === Math.ceil(filtered.length / ITEMS_PER_PAGE) ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          </div>
+        )}
       </div>
 
       {/* Detail Sheet */}

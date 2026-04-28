@@ -14,6 +14,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from '@/components/ui/pagination'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AlertCircle, CalendarClock, Clock, Loader2, RefreshCw, Video } from 'lucide-react'
 import { toast } from 'sonner'
@@ -103,6 +110,8 @@ export function Bookings() {
   const [availability, setAvailability] = useState<Availability[]>([])
   const [unavailableSlots, setUnavailableSlots] = useState<UnavailableSlot[]>([])
   const [loading, setLoading] = useState(true)
+  const [currentPage, setCurrentPage] = useState(1)
+  const ITEMS_PER_PAGE = 10
   const [filters, setFilters] = useState({
     therapistId: 'all',
     status: 'all',
@@ -170,6 +179,7 @@ export function Bookings() {
 
   useEffect(() => {
     fetchBookings()
+    setCurrentPage(1)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isSuperAdmin, isTherapist, filters.therapistId, filters.status, filters.dateFrom, filters.dateTo, filters.sortBy, filters.sortOrder])
 
@@ -390,7 +400,7 @@ export function Bookings() {
                   </TableCell>
                 </TableRow>
               )}
-              {records.map(({ appointment, therapist, client }) => (
+              {records.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE).map(({ appointment, therapist, client }) => (
                 <TableRow key={appointment.id}>
                   <TableCell>
                     <p className="font-medium">{formatIstDateTime(appointment.startAt)}</p>
@@ -428,6 +438,32 @@ export function Bookings() {
               ))}
             </TableBody>
           </Table>
+
+          {records.length > ITEMS_PER_PAGE && (
+            <div className="mt-4 flex justify-end">
+              <Pagination>
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious 
+                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                      className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                    />
+                  </PaginationItem>
+                  <PaginationItem>
+                    <span className="text-sm text-muted-foreground px-4">
+                      Page {currentPage} of {Math.ceil(records.length / ITEMS_PER_PAGE)}
+                    </span>
+                  </PaginationItem>
+                  <PaginationItem>
+                    <PaginationNext 
+                      onClick={() => setCurrentPage(p => Math.min(Math.ceil(records.length / ITEMS_PER_PAGE), p + 1))}
+                      className={currentPage === Math.ceil(records.length / ITEMS_PER_PAGE) ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            </div>
+          )}
         </CardContent>
       </Card>
 
