@@ -48,7 +48,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         
         <Route path="/" element={<DashboardLayout />}>
-          <Route index element={<Overview />} />
+          <Route index element={<Overview />}  />
           <Route
             path="applications"
             element={<RequireRole roles={['SUPER_ADMIN']}><ApplicationsPipeline /></RequireRole>}
